@@ -1,35 +1,82 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState, type SyntheticEvent } from 'react'
+
+
+interface Todo {
+  id: number
+  text: string
+  completed: boolean
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [todos, setTodos] = useState<Todo[]>([])
+  const [inputValue, setInputValue] = useState('')
 
-  return (
-    <>
+    function handleSubmit(e : SyntheticEvent) {
+      e.preventDefault()
+
+      if (!inputValue.trim()) return 
+
+      const newTodo: Todo = {
+        id: Date.now(),
+        text: inputValue.trim(),
+        completed: false,
+      }
+
+      setTodos([...todos, newTodo])
+      setInputValue('')
+    }
+
+    function toggleTodo(id: number) {
+      setTodos(todos.map((todo) =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo
+      ))
+    }
+
+    function deleteTodo(id: number) {
+      setTodos(todos.filter((todo) => todo.id !== id))
+    }
+
+
+
+
+    return (
       <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+        <h1>Todo App</h1>
+
+        <form onSubmit={handleSubmit}>
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            placeholder="Add a new todo..."
+          />
+          <button type="submit">Add</button>
+        </form>
+
+        <ul>
+          {todos.map((todo) => (
+            <li
+              key={todo.id}
+              onClick={() => toggleTodo(todo.id)}
+              style={{ textDecoration: todo.completed ? 'line-through' : 'none', cursor: 'pointer' }}
+            >
+              <input
+                type="checkbox"
+                checked={todo.completed}
+                readOnly
+              />
+              {todo.text}
+              <button onClick={(e) => {
+                e.stopPropagation()
+                deleteTodo(todo.id)
+              }}>Delete</button>
+            </li>
+
+          ))}
+        </ul>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    )
+  }
+
 
 export default App
